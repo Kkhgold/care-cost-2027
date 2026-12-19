@@ -33,6 +33,9 @@ th:first-child,td:first-child{text-align:left}
 tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 tr.hl td{background:var(--accs)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#mon td:first-child,#mon th:first-child{position:sticky;left:0;background:var(--card)}
+#mon tr.hl td:first-child{background:var(--accs)}
+th.gh{text-align:center;border-bottom:1px solid var(--line)}
 .ok{background:var(--okb);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px}
 .warn{background:var(--warnb);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
 ul{padding-left:20px;margin:6px 0}
@@ -64,31 +67,38 @@ li{margin:4px 0}
 </div>
 
 <div class="card">
-<h2>③ 2027년 월별 납부 예상액</h2>
-<p class="mut">요금은 하루 단위라 31일인 달은 더 나오고 2월은 덜 나옵니다. 매달 30일치로 나오지 않습니다.</p>
+<h2>③ 2026년 vs 2027년 항목별 비교</h2>
+<div class="scroll"><table id="cmp"></table></div>
+<p class="mut" id="cmpnote"></p>
+</div>
+
+<div class="card">
+<h2>④ 월별 납부액 비교 (2026 → 2027)</h2>
+<p class="mut">← 표가 넓으니 옆으로 밀어서 보세요.</p>
+<p class="mut">요금은 하루 단위라 31일인 달은 더 나오고 2월은 덜 나옵니다. 두 해 모두 365일(2월 28일)입니다.</p>
 <div class="scroll"><table id="mon"></table></div>
 </div>
 
 <div class="card">
-<h2>④ 9가지 경우 한눈에 보기 (30일 기준)</h2>
+<h2>⑤ 9가지 경우 한눈에 보기 (30일 기준)</h2>
 <p class="mut">본인부담금과 식비·간식비를 합한 금액입니다. 기타비용은 들어 있지 않습니다.</p>
 <div class="scroll"><table id="all"></table></div>
 </div>
 
 <div class="card">
-<h2>⑤ 회계사 검산 결과</h2>
+<h2>⑥ 회계사 검산 결과</h2>
 <div class="ok">✅ 안내문 숫자 24칸(본인부담 18칸, 식비 6칸)을 모두 다시 계산했고, <b>모두 맞습니다.</b><br>
 본인부담금은 '하루 수가 × 본인부담률 × 30일'로 계산하고 10원 미만은 버립니다(공단 방식).</div>
 <ul>
 <li><b>숫자가 안 맞아 보이는 이유:</b> 1등급 20%를 예로 들면 하루 19,270원 × 30일은 578,100원인데 표에는 578,280원으로 나옵니다. 하루 금액은 19,276원에서 10원 단위를 버려 표시한 것이고, 월 금액은 버리기 전 금액으로 계산했기 때문입니다. 오류가 아니고, <b>실제 청구도 월 금액 방식</b>으로 나옵니다.</li>
 <li><b>2027 수가는 정부 발표와 같습니다:</b> 보건복지부가 2026년 10월 30일 장기요양위원회에서 의결한 2027년 노인요양시설 수가(1등급 96,380원 / 2등급 89,410원 / 3~5등급 84,440원)와 같습니다.</li>
-<li><b>인상률:</b> 본인부담금은 약 3.6% 오르고, <span class="up">식비는 7.5%(하루 3,500원 → 3,800원)</span> 오릅니다. 식비는 건강보험이 내주지 않는 항목이라 감경 대상자도 똑같이 냅니다. 그래서 <b>감경자일수록 체감 인상률이 큽니다</b>(8% 감경 1등급 기준 +6.0%).</li>
+<li><b>인상률:</b> 본인부담금은 약 3.6% 오르고, <span class="up">식비는 끼니당 3,500원 → 3,800원으로 8.6%</span> 오릅니다. 간식비는 그대로라 식비와 간식비를 합치면 7.5%(하루 12,000원 → 12,900원) 오릅니다. 식비는 건강보험이 내주지 않는 항목이라 감경 대상자도 똑같이 냅니다. 그래서 <b>감경자일수록 체감 인상률이 큽니다</b>(8% 감경 1등급 기준 +6.0%).</li>
 <li><b>간식비</b>는 하루 1,500원 그대로입니다.</li>
 </ul>
 </div>
 
 <div class="card">
-<h2>⑥ 기타비용 '체크카드 선충전' 변경 정리</h2>
+<h2>⑦ 기타비용 '체크카드 선충전' 변경 정리</h2>
 <table>
 <tr><th>구분</th><th style="text-align:left">2026년까지</th><th style="text-align:left">2027년부터</th></tr>
 <tr><td>방식</td><td style="text-align:left;white-space:normal">시설 카드로 먼저 결제하고 다음 달에 청구(후납)</td><td style="text-align:left;white-space:normal">어르신 전용 체크카드에 약 20만 원을 넣어두고 사용(선충전)</td></tr>
@@ -99,7 +109,7 @@ li{margin:4px 0}
 <p><b>회계사 의견:</b> 방향은 좋습니다. 어르신 돈과 시설 돈이 섞이지 않고, 보호자가 앱으로 사용 내역을 바로 볼 수 있습니다. 다만 <b>카드 실물을 시설에 맡기는 것</b>이라 아래처럼 위험을 막아두는 게 좋습니다.</p>
 <div class="warn">⚠️ 체크카드에 연결된 통장의 돈 전부가 위험 한도입니다. <b>월급이나 생활비가 들어오는 통장에 연결하지 마세요.</b> 새 통장(전용 계좌)을 만들어 20만 원 안팎만 넣어두는 것이 핵심입니다.</div>
 <ul class="chk">
-<li><b>전용 계좌를 새로 만들기:</b> 다른 자동이체가 없는 통장을 씁니다. 연말정산을 받을 자녀 명의로 만드는 것을 추천합니다(⑦ 참고).</li>
+<li><b>전용 계좌를 새로 만들기:</b> 다른 자동이체가 없는 통장을 씁니다. 연말정산을 받을 자녀 명의로 만드는 것을 추천합니다(⑧ 참고).</li>
 <li><b>결제 알림 켜기:</b> 은행 앱 알림이나 문자로 결제할 때마다 바로 알 수 있게 합니다. 우리 둘 다 받게 하면 더 좋습니다.</li>
 <li><b>사용 제한 걸기:</b> 해외결제, 온라인결제, ATM 현금인출을 막고, 하루 한도는 10만 원 정도로 낮춥니다. 카드 비밀번호는 알려주지 마세요. 서명만으로 결제할 수 있습니다.</li>
 <li><b>채우는 방법 정하기:</b> 자동이체로 매달 채우지 말고, 잔액이 5만 원 아래로 내려가면 그때 채웁니다. 그래야 사고가 나도 손실이 적습니다.</li>
@@ -116,9 +126,9 @@ li{margin:4px 0}
 </div>
 
 <div class="card">
-<h2>⑦ 연말정산 팁 (꼭 챙기세요)</h2>
+<h2>⑧ 연말정산 팁 (꼭 챙기세요)</h2>
 <ul>
-<li><b>장기요양 본인부담금(②의 본인부담)은 의료비 세액공제 대상입니다.</b> 식비·간식비는 대상이 아닙니다. 요양원에 장기요양급여비용 명세서나 납부확인서를 달라고 하면 됩니다. 간소화 자료에 안 나오면 직접 제출합니다.</li>
+<li><b>장기요양 본인부담금(②·③의 본인부담금)은 의료비 세액공제 대상입니다.</b> 식비·간식비는 대상이 아닙니다. 요양원에 장기요양급여비용 명세서나 납부확인서를 달라고 하면 됩니다. 간소화 자료에 안 나오면 직접 제출합니다.</li>
 <li><b>병원비와 약값</b>도 의료비 공제 대상입니다. 영양제와 일반 물품은 대상이 아닙니다. 체크카드로 결제하면 내역이 남아 증빙이 편합니다.</li>
 <li><b>공제는 실제로 돈을 낸 자녀 한 명만 받을 수 있습니다.</b> 형제자매가 나눠 내도 같은 비용을 두 번 공제받을 수는 없습니다. 돈을 내는 통장과 공제받는 사람을 맞춰두세요.</li>
 <li><b>부모님 의료비는 나이·소득 제한 없이 공제됩니다.</b> 다만 부양가족 요건은 매년 회사 연말정산 안내로 확인하세요.</li>
@@ -146,17 +156,31 @@ function render(){
   var g=st.g,r=st.r,E=etc();
   var a27=self(2027,g,r,30),f27=FOOD[2027]*30,a26=self(2026,g,r,30),f26=FOOD[2026]*30;
   var t27=a27+f27,t26=a26+f26,diff=t27-t26;
-  var yr=0,ys=0,yf=0,rows='<tr><th>월</th><th>일수</th><th>본인부담</th><th>식비·간식</th>'+(E?'<th>기타비용</th>':'')+'<th>합계</th></tr>';
-  for(var m=0;m<12;m++){var d=DAYS[m],s=self(2027,g,r,d),fo=FOOD[2027]*d,t=s+fo+E;ys+=s;yf+=fo;yr+=t;
-    rows+='<tr'+(d===31?' class="hl"':'')+'><td>'+(m+1)+'월</td><td>'+d+'</td><td>'+s.toLocaleString()+'</td><td>'+fo.toLocaleString()+'</td>'+(E?'<td>'+E.toLocaleString()+'</td>':'')+'<td><b>'+t.toLocaleString()+'</b></td></tr>'}
-  rows+='<tr class="tot"><td>연간</td><td>365</td><td>'+ys.toLocaleString()+'</td><td>'+yf.toLocaleString()+'</td>'+(E?'<td>'+(E*12).toLocaleString()+'</td>':'')+'<td>'+yr.toLocaleString()+'</td></tr>';
+  var yr=0,yr6=0,ys=0,yf=0,S={s6:0,s7:0,f6:0,f7:0,k:0},C=function(n){return n.toLocaleString()};
+  var rows='<tr><th rowspan="2">월</th><th rowspan="2">일수</th><th colspan="2" class="gh">본인부담금</th><th colspan="2" class="gh">식비 (3끼)</th><th class="gh">간식비</th>'+(E?'<th rowspan="2">기타</th>':'')+'<th colspan="3" class="gh">월 합계</th></tr>'+
+    '<tr><th>2026</th><th>2027</th><th>2026</th><th>2027</th><th>두 해 같음</th><th>2026</th><th>2027</th><th>증가</th></tr>';
+  for(var m=0;m<12;m++){var d=DAYS[m],s6=self(2026,g,r,d),s=self(2027,g,r,d),f6=3500*3*d,f7=3800*3*d,k=1500*d,t6=s6+f6+k+E,t=s+f7+k+E;
+    S.s6+=s6;S.s7+=s;S.f6+=f6;S.f7+=f7;S.k+=k;ys+=s;yf+=f7+k;yr+=t;yr6+=t6;
+    rows+='<tr'+(d===31?' class="hl"':'')+'><td>'+(m+1)+'월</td><td>'+d+'</td><td>'+C(s6)+'</td><td>'+C(s)+'</td><td>'+C(f6)+'</td><td>'+C(f7)+'</td><td>'+C(k)+'</td>'+(E?'<td>'+C(E)+'</td>':'')+'<td>'+C(t6)+'</td><td><b>'+C(t)+'</b></td><td class="up">+'+C(t-t6)+'</td></tr>'}
+  rows+='<tr class="tot"><td>연간</td><td>365</td><td>'+C(S.s6)+'</td><td>'+C(S.s7)+'</td><td>'+C(S.f6)+'</td><td>'+C(S.f7)+'</td><td>'+C(S.k)+'</td>'+(E?'<td>'+C(E*12)+'</td>':'')+'<td>'+C(yr6)+'</td><td>'+C(yr)+'</td><td class="up">+'+C(yr-yr6)+'</td></tr>';
   document.getElementById('mon').innerHTML=rows;
+  var s26y=0,s27y=0;for(var i=0;i<12;i++){s26y+=self(2026,g,r,DAYS[i]);s27y+=self(2027,g,r,DAYS[i])}
+  var L=[['하루 수가 (공단+본인)',SU[2026][g],SU[2027][g]],['하루 본인부담 ('+r+'%)',f10(SU[2026][g]*r/100),f10(SU[2027][g]*r/100)],['하루 식비 (3끼)',10500,11400],['하루 간식비 (3회)',1500,1500],
+    ['월 본인부담금 (30일)',a26,a27],['월 식비 (30일)',315000,342000],['월 간식비 (30일)',45000,45000]];
+  if(E)L.push(['월 기타비용',E,E]);
+  L.push(['월 합계 (30일)',t26+E,t27+E,1],['연간 합계 (365일)',yr6,yr,1]);
+  var c='<tr><th>항목</th><th>2026</th><th>2027</th><th>증감</th><th>%</th></tr>';
+  L.forEach(function(x){var dd=x[2]-x[1];c+='<tr'+(x[3]?' class="tot"':'')+'><td>'+x[0]+'</td><td>'+x[1].toLocaleString()+'</td><td>'+x[2].toLocaleString()+'</td><td'+(dd?' class="up"':'')+'>'+(dd?'+'+dd.toLocaleString():'0')+'</td><td>'+(x[1]?(dd/x[1]*100).toFixed(1):'-')+'</td></tr>'});
+  document.getElementById('cmp').innerHTML=c;
+  document.getElementById('cmpnote').innerHTML='한 해 동안 <b class="up">'+won(yr-yr6)+'</b> 더 냅니다. 그중 본인부담금 인상분이 '+won(s27y-s26y)+'('+Math.round((s27y-s26y)/(yr-yr6)*100)+'%), 식비 인상분이 '+won(900*365)+'('+Math.round(900*365/(yr-yr6)*100)+'%)입니다.';
   document.getElementById('kpi').innerHTML=
     '<div class="big"><small>30일 기준 월 총액 ('+g+'등급 · '+r+'%)'+(E?' · 기타비용 포함':'')+'</small><strong>'+won(t27+E)+'</strong></div>'+
-    '<div><small>본인부담금</small><strong>'+man(a27)+'</strong></div>'+
-    '<div><small>식비·간식비</small><strong>'+man(f27)+'</strong></div>'+
+    '<div><small>본인부담금 (26→27)</small><strong>'+man(a26)+' → '+man(a27)+'</strong></div>'+
+    '<div><small>식비 3끼 (26→27)</small><strong>31.5만 → 34.2만</strong></div>'+
+    '<div><small>간식비 3회 (변동 없음)</small><strong>4.5만 → 4.5만</strong></div>'+
+    '<div><small>식비+간식 합계</small><strong>36만 → 38.7만</strong></div>'+
     '<div><small>2026년 대비 (월)</small><strong class="up">+'+diff.toLocaleString()+'</strong></div>'+
-    '<div><small>2027년 연간 합계</small><strong>'+man(yr)+'</strong></div>';
+    '<div><small>연간 합계 2026 → 2027</small><strong>'+man(yr6)+' → '+man(yr)+'</strong></div>';
   document.getElementById('kpinote').innerHTML='2026년 30일 기준 '+won(t26)+' → 2027년 '+won(t27)+' (+'+(diff/t26*100).toFixed(1)+'%, 1년이면 약 '+man(diff*365/30)+' 더 냄). 31일인 달은 '+won(self(2027,g,r,31)+FOOD[2027]*31+E)+'입니다.';
   var h='<tr><th>등급·부담률</th><th>2026</th><th>2027</th><th>증가</th><th>%</th></tr>';
   for(var gg=1;gg<=3;gg++){[20,12,8].forEach(function(rr){var x=self(2026,gg,rr,30)+FOOD[2026]*30,y=self(2027,gg,rr,30)+FOOD[2027]*30;

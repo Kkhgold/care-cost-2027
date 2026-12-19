@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 요양원 비용 정리</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mut:#667085;--line:#e4e7ec;--acc:#2f6fdf;--accs:#e8f0fe;--up:#d92d20;--ok:#12805c;--okb:#e7f6ef;--warn:#b54708;--warnb:#fff4e5}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--ink:#e8eaed;--mut:#98a2b3;--line:#2c333d;--acc:#7aa7ff;--accs:#1c2a44;--up:#ff8a80;--ok:#5fd0a0;--okb:#14302a;--warn:#ffb86b;--warnb:#3a2a14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.w{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:17px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.sel{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.sel b{width:100%;font-size:13px;color:var(--mut);font-weight:600}
+.sel button{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 4px;font-size:14px;cursor:pointer}
+.sel button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:var(--accs);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;color:var(--mut);font-size:12px}
+.kpi strong{font-size:20px}
+.kpi .big{grid-column:1/-1}
+.kpi .big strong{font-size:26px}
+.up{color:var(--up);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+tr.hl td{background:var(--accs)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ok{background:var(--okb);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px}
+.warn{background:var(--warnb);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.in{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.in input{width:110px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:15px;text-align:right}
+.chk li{list-style:none;margin-left:-20px}
+.chk li:before{content:"☐ ";color:var(--acc)}
+.foot{font-size:12px;color:var(--mut);margin:20px 0 40px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>🧾 2027 요양원 비용 정리</h1>
+<p class="mut">요양원 안내문 2장(2027 수가 변경, 기타비용 체크카드 선충전)을 검산하고 월별 총액으로 다시 정리했습니다.</p>
+
+<div class="card">
+<h2>① 어르신 조건 고르기</h2>
+<div class="sel" id="g"><b>장기요양 등급</b><button data-v="1">1등급</button><button data-v="2">2등급</button><button data-v="3">3등급</button></div>
+<div class="sel" id="r"><b>본인부담률</b><button data-v="20">20% 일반</button><button data-v="12">12% 40%감경</button><button data-v="8">8% 60%감경</button></div>
+<div class="in">기타비용(진료·약값 등) 월 예상 <input id="etc" inputmode="numeric" value="0"> 원</div>
+<p class="mut">본인부담률은 장기요양인정서나 공단 안내문에 나와 있습니다. 4·5등급 어르신의 시설 이용료는 3등급과 같습니다.</p>
+</div>
+
+<div class="card">
+<h2>② 한 달에 내는 돈 (2027년)</h2>
+<div class="kpi" id="kpi"></div>
+<p class="mut" id="kpinote"></p>
+</div>
+
+<div class="card">
+<h2>③ 2027년 월별 납부 예상액</h2>
+<p class="mut">요금은 하루 단위라 31일인 달은 더 나오고 2월은 덜 나옵니다. 매달 30일치로 나오지 않습니다.</p>
+<div class="scroll"><table id="mon"></table></div>
+</div>
+
+<div class="card">
+<h2>④ 9가지 경우 한눈에 보기 (30일 기준)</h2>
+<p class="mut">본인부담금과 식비·간식비를 합한 금액입니다. 기타비용은 들어 있지 않습니다.</p>
+<div class="scroll"><table id="all"></table></div>
+</div>
+
+<div class="card">
+<h2>⑤ 회계사 검산 결과</h2>
+<div class="ok">✅ 안내문 숫자 24칸(본인부담 18칸, 식비 6칸)을 모두 다시 계산했고, <b>모두 맞습니다.</b><br>
+본인부담금은 '하루 수가 × 본인부담률 × 30일'로 계산하고 10원 미만은 버립니다(공단 방식).</div>
+<ul>
+<li><b>숫자가 안 맞아 보이는 이유:</b> 1등급 20%를 예로 들면 하루 19,270원 × 30일은 578,100원인데 표에는 578,280원으로 나옵니다. 하루 금액은 19,276원에서 10원 단위를 버려 표시한 것이고, 월 금액은 버리기 전 금액으로 계산했기 때문입니다. 오류가 아니고, <b>실제 청구도 월 금액 방식</b>으로 나옵니다.</li>
+<li><b>2027 수가는 정부 발표와 같습니다:</b> 보건복지부가 2026년 10월 30일 장기요양위원회에서 의결한 2027년 노인요양시설 수가(1등급 96,380원 / 2등급 89,410원 / 3~5등급 84,440원)와 같습니다.</li>
+<li><b>인상률:</b> 본인부담금은 약 3.6% 오르고, <span class="up">식비는 7.5%(하루 3,500원 → 3,800원)</span> 오릅니다. 식비는 건강보험이 내주지 않는 항목이라 감경 대상자도 똑같이 냅니다. 그래서 <b>감경자일수록 체감 인상률이 큽니다</b>(8% 감경 1등급 기준 +6.0%).</li>
+<li><b>간식비</b>는 하루 1,500원 그대로입니다.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>⑥ 기타비용 '체크카드 선충전' 변경 정리</h2>
+<table>
+<tr><th>구분</th><th style="text-align:left">2026년까지</th><th style="text-align:left">2027년부터</th></tr>
+<tr><td>방식</td><td style="text-align:left;white-space:normal">시설 카드로 먼저 결제하고 다음 달에 청구(후납)</td><td style="text-align:left;white-space:normal">어르신 전용 체크카드에 약 20만 원을 넣어두고 사용(선충전)</td></tr>
+<tr><td>대상</td><td colspan="2" style="text-align:left;white-space:normal">진료비, 약값, 영양제, 건강검진비, 개인물품</td></tr>
+<tr><td>영수증</td><td style="text-align:left;white-space:normal">청구서와 함께 받음</td><td style="text-align:left;white-space:normal">면회 때 모아서 받음</td></tr>
+<tr><td>응급할 때</td><td colspan="2" style="text-align:left;white-space:normal">잔액이 모자라면 보호자에게 먼저 연락하고, 연락이 안 되면 시설 카드로 결제한 뒤 나중에 정산</td></tr>
+</table>
+<p><b>회계사 의견:</b> 방향은 좋습니다. 어르신 돈과 시설 돈이 섞이지 않고, 보호자가 앱으로 사용 내역을 바로 볼 수 있습니다. 다만 <b>카드 실물을 시설에 맡기는 것</b>이라 아래처럼 위험을 막아두는 게 좋습니다.</p>
+<div class="warn">⚠️ 체크카드에 연결된 통장의 돈 전부가 위험 한도입니다. <b>월급이나 생활비가 들어오는 통장에 연결하지 마세요.</b> 새 통장(전용 계좌)을 만들어 20만 원 안팎만 넣어두는 것이 핵심입니다.</div>
+<ul class="chk">
+<li><b>전용 계좌를 새로 만들기:</b> 다른 자동이체가 없는 통장을 씁니다. 연말정산을 받을 자녀 명의로 만드는 것을 추천합니다(⑦ 참고).</li>
+<li><b>결제 알림 켜기:</b> 은행 앱 알림이나 문자로 결제할 때마다 바로 알 수 있게 합니다. 우리 둘 다 받게 하면 더 좋습니다.</li>
+<li><b>사용 제한 걸기:</b> 해외결제, 온라인결제, ATM 현금인출을 막고, 하루 한도는 10만 원 정도로 낮춥니다. 카드 비밀번호는 알려주지 마세요. 서명만으로 결제할 수 있습니다.</li>
+<li><b>채우는 방법 정하기:</b> 자동이체로 매달 채우지 말고, 잔액이 5만 원 아래로 내려가면 그때 채웁니다. 그래야 사고가 나도 손실이 적습니다.</li>
+<li><b>매달 대조하기:</b> 카드 사용 내역과 시설에서 받은 영수증을 한 달에 한 번 맞춰봅니다. 영수증이 없는 결제는 바로 물어봅니다.</li>
+<li><b>시설에서 서류 받기:</b> 카드를 맡길 때 카드 보관 확인서(수령증)를 받고, 보관과 사용 책임자가 누구인지 확인합니다.</li>
+</ul>
+<p><b>시설에 꼭 물어볼 것</b></p>
+<ul>
+<li><b>2026년 12월 사용분은 어떻게 정산하나요?</b> 마지막 후납 청구가 언제 나오는지, 체크카드는 언제부터 쓰는지 확인합니다. 겹치거나 빠지는 달이 생기면 안 됩니다.</li>
+<li><b>병원·약국 말고 어디에 쓰나요?</b> 안내문 3번에는 '병원·약국 이용 시'라고 했지만, 앞부분에는 영양제와 개인물품도 적혀 있습니다. 개인물품을 살 때 누가 결정하는지, 금액 한도가 있는지 확인합니다.</li>
+<li><b>병원에 갈 때 교통비나 동행비는 따로 청구하나요?</b></li>
+<li><b>본인부담금과 식비 외에 매달 따로 내는 돈이 있나요?</b> 예: 상급침실(1·2인실), 이미용비, 기저귀 같은 개인용품.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>⑦ 연말정산 팁 (꼭 챙기세요)</h2>
+<ul>
+<li><b>장기요양 본인부담금(②의 본인부담)은 의료비 세액공제 대상입니다.</b> 식비·간식비는 대상이 아닙니다. 요양원에 장기요양급여비용 명세서나 납부확인서를 달라고 하면 됩니다. 간소화 자료에 안 나오면 직접 제출합니다.</li>
+<li><b>병원비와 약값</b>도 의료비 공제 대상입니다. 영양제와 일반 물품은 대상이 아닙니다. 체크카드로 결제하면 내역이 남아 증빙이 편합니다.</li>
+<li><b>공제는 실제로 돈을 낸 자녀 한 명만 받을 수 있습니다.</b> 형제자매가 나눠 내도 같은 비용을 두 번 공제받을 수는 없습니다. 돈을 내는 통장과 공제받는 사람을 맞춰두세요.</li>
+<li><b>부모님 의료비는 나이·소득 제한 없이 공제됩니다.</b> 다만 부양가족 요건은 매년 회사 연말정산 안내로 확인하세요.</li>
+</ul>
+</div>
+
+<p class="foot">출처: 요양원 안내문 「2027 수가 변경사항 안내」, 「기타비용 청구 관련 요청사항」, 보건복지부 2026년 제5차 장기요양위원회 의결(2026.10.30).<br>
+월별 금액은 그 달에 하루도 빠짐없이 입소한 경우의 예상치입니다. 외박·입원 일수와 상급침실 등은 빠져 있으니 실제 청구서와 비교하세요. 세무 내용은 일반 기준이며 개인 상황에 따라 다를 수 있습니다.</p>
+</div>
+
+<script>
+var SU={2026:{1:93070,2:86340,3:81540},2027:{1:96380,2:89410,3:84440}};
+var FOOD={2026:12000,2027:12900};
+var DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+var st={g:1,r:20};
+try{var s=JSON.parse(localStorage.getItem('cc27')||'{}');if(s.g)st.g=s.g;if(s.r)st.r=s.r;}catch(e){}
+function f10(x){return Math.floor(x/10)*10}
+function self(y,g,r,d){return f10(SU[y][g]*r*d/100)}
+function won(n){return n.toLocaleString('ko-KR')+'원'}
+function man(n){return (Math.round(n/1000)/10).toLocaleString('ko-KR')+'만'}
+function etc(){var v=parseInt(String(document.getElementById('etc').value).replace(/[^0-9]/g,''),10);return isNaN(v)?0:v}
+function render(){
+  try{localStorage.setItem('cc27',JSON.stringify(st))}catch(e){}
+  ['g','r'].forEach(function(k){var bs=document.getElementById(k).getElementsByTagName('button');for(var i=0;i<bs.length;i++){bs[i].className=(+bs[i].getAttribute('data-v')===st[k])?'on':''}});
+  var g=st.g,r=st.r,E=etc();
+  var a27=self(2027,g,r,30),f27=FOOD[2027]*30,a26=self(2026,g,r,30),f26=FOOD[2026]*30;
+  var t27=a27+f27,t26=a26+f26,diff=t27-t26;
+  var yr=0,ys=0,yf=0,rows='<tr><th>월</th><th>일수</th><th>본인부담</th><th>식비·간식</th>'+(E?'<th>기타비용</th>':'')+'<th>합계</th></tr>';
+  for(var m=0;m<12;m++){var d=DAYS[m],s=self(2027,g,r,d),fo=FOOD[2027]*d,t=s+fo+E;ys+=s;yf+=fo;yr+=t;
+    rows+='<tr'+(d===31?' class="hl"':'')+'><td>'+(m+1)+'월</td><td>'+d+'</td><td>'+s.toLocaleString()+'</td><td>'+fo.toLocaleString()+'</td>'+(E?'<td>'+E.toLocaleString()+'</td>':'')+'<td><b>'+t.toLocaleString()+'</b></td></tr>'}
+  rows+='<tr class="tot"><td>연간</td><td>365</td><td>'+ys.toLocaleString()+'</td><td>'+yf.toLocaleString()+'</td>'+(E?'<td>'+(E*12).toLocaleString()+'</td>':'')+'<td>'+yr.toLocaleString()+'</td></tr>';
+  document.getElementById('mon').innerHTML=rows;
+  document.getElementById('kpi').innerHTML=
+    '<div class="big"><small>30일 기준 월 총액 ('+g+'등급 · '+r+'%)'+(E?' · 기타비용 포함':'')+'</small><strong>'+won(t27+E)+'</strong></div>'+
+    '<div><small>본인부담금</small><strong>'+man(a27)+'</strong></div>'+
+    '<div><small>식비·간식비</small><strong>'+man(f27)+'</strong></div>'+
+    '<div><small>2026년 대비 (월)</small><strong class="up">+'+diff.toLocaleString()+'</strong></div>'+
+    '<div><small>2027년 연간 합계</small><strong>'+man(yr)+'</strong></div>';
+  document.getElementById('kpinote').innerHTML='2026년 30일 기준 '+won(t26)+' → 2027년 '+won(t27)+' (+'+(diff/t26*100).toFixed(1)+'%, 1년이면 약 '+man(diff*365/30)+' 더 냄). 31일인 달은 '+won(self(2027,g,r,31)+FOOD[2027]*31+E)+'입니다.';
+  var h='<tr><th>등급·부담률</th><th>2026</th><th>2027</th><th>증가</th><th>%</th></tr>';
+  for(var gg=1;gg<=3;gg++){[20,12,8].forEach(function(rr){var x=self(2026,gg,rr,30)+FOOD[2026]*30,y=self(2027,gg,rr,30)+FOOD[2027]*30;
+    h+='<tr'+(gg===g&&rr===r?' class="hl"':'')+'><td>'+gg+'등급 '+rr+'%</td><td>'+x.toLocaleString()+'</td><td><b>'+y.toLocaleString()+'</b></td><td class="up">+'+(y-x).toLocaleString()+'</td><td>'+((y-x)/x*100).toFixed(1)+'</td></tr>'})}
+  document.getElementById('all').innerHTML=h;
+}
+['g','r'].forEach(function(k){document.getElementById(k).onclick=function(e){var v=e.target.getAttribute('data-v');if(v){st[k]=+v;render()}}});
+document.getElementById('etc').oninput=render;
+render();
+</script>
+</body>
+</html>
